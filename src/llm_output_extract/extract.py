@@ -65,7 +65,7 @@ def _fence_blocks(text: str) -> List[Tuple[int, int, int, int, str, bool]]:
         if not m:
             break
         fence = m.group("f")
-        close = re.compile(r"(?m)^[ \t]{0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$")
+        close = re.compile(r"(?m)^[ \t]{0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*\r?$")
         c = close.search(text, m.end())
         if c:
             blocks.append((m.start(), m.end(), c.start(), c.end(), m.group("lang").lower(), True))

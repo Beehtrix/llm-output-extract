@@ -163,3 +163,11 @@ def test_all_candidates_sorted_best_first():
     scores = [c.score for c in extract_all(text)]
     assert scores == sorted(scores, reverse=True)
     assert extract_all(text)[0].value == {"a": 1}
+
+
+def test_crlf_line_endings_windows():
+    text = ("Here you go:\r\n" + fence('{"a": 1,}') + "\r\nDone.").replace("\n", "\r\n").replace("\r\r\n", "\r\n")
+    c = extract(text)
+    assert c.value == {"a": 1}
+    assert c.source == "fence"
+    assert "unclosed-fence" not in c.repairs
