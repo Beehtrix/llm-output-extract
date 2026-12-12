@@ -1,0 +1,4 @@
+I will look that up.
+<tool_call>
+{"name": "get_weather", "arguments": {"city": "Pune", "units": "metric"}}
+</tool_call>

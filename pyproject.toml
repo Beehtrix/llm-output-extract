@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-output-extract"
+version = "0.1.0"
+description = "Extract and validate structured output from LLM replies: Markdown fences, JSON with trailing commas or single quotes, XML/tool-call tags, and JSON Schema checks. Zero dependencies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Sangram More" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["llm", "llm-output-parser", "json-extraction", "structured-output", "json-schema", "json-repair", "prompt-engineering", "ai", "cli", "tool-calling"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/metraflaxtech-png/llm-output-extract"
+Repository = "https://github.com/metraflaxtech-png/llm-output-extract"
+Issues = "https://github.com/metraflaxtech-png/llm-output-extract/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+llm-output-extract = "llm_output_extract.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]

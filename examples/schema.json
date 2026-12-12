@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["name", "email", "tags"],
+  "properties": {
+    "name": {"type": "string"},
+    "email": {"type": "string", "pattern": "^[^@]+@[^@]+$"},
+    "tags": {"type": "array", "items": {"type": "string"}}
+  }
+}

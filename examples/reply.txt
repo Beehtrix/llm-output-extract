@@ -1,0 +1,11 @@
+Sure! Here's the contact record you asked for:
+
+```json
+{
+  name: 'Ada Lovelace',
+  "email": "ada@example.com",
+  "tags": ["math", "computing",],  // trailing comma
+}
+```
+
+Let me know if you need anything else.
