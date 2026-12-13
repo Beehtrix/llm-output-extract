@@ -294,3 +294,15 @@ def test_output_error_is_a_cli_error_not_a_traceback(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "cannot write" in err
     assert "Traceback" not in err
+
+
+def test_all_raw_output_writes_every_candidate(tmp_path):
+    p = tmp_path / "reply.txt"
+    p.write_text(
+        'A: {"a": 1}\nB:\n' + fence('{"b": 2}') + '\nC:\n' + fence('{"c": 3}') + "\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "result.txt"
+
+    assert main([str(p), "--all", "--raw", "--compact", "--output", str(out)]) == 0
+    assert sorted(out.read_text(encoding="utf-8").splitlines()) == ['{"a":1}', '{"b":2}', '{"c":3}']

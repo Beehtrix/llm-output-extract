@@ -185,8 +185,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             items.append(d)
         emit_rc = _emit(_dump(items if args.all else items[0], args.compact, indent, args.sort_keys), args)
     elif args.raw and args.all:
-        for c in chosen:
-            emit_rc = _emit(c.value if isinstance(c.value, str) else _dump(c.value, args.compact, indent, args.sort_keys), args)
+        lines = [
+            c.value if isinstance(c.value, str) else _dump(c.value, args.compact, indent, args.sort_keys)
+            for c in chosen
+        ]
+        emit_rc = _emit("\n".join(lines), args)
     elif args.all:
         emit_rc = _emit(_dump([c.value for c in chosen], args.compact, indent, args.sort_keys), args)
     elif args.raw and isinstance(chosen[0].value, str):
