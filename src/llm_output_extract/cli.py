@@ -25,13 +25,26 @@ def _read(path: Optional[str]) -> str:
     return data.decode("utf-8-sig", errors="replace")
 
 
-def _emit(text: str, args: argparse.Namespace) -> None:
-    """Print the result, or write it to --output as UTF-8 with \\n endings."""
+def _emit(text: str, args: argparse.Namespace) -> int:
+    """Print the result, or write it to --output as UTF-8 with \\n endings.
+
+    Returns EXIT_OK when the text reached its destination and EXIT_USAGE when
+    the output file cannot be written, so an unusable path reports an error
+    instead of a traceback.
+    """
     if args.output:
-        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text + "\n")
-    else:
-        print(text)
+        try:
+            with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text + "\n")
+        except OSError as exc:
+            print(
+                f"llm-output-extract: cannot write {args.output}: {exc.strerror or exc}",
+                file=sys.stderr,
+            )
+            return EXIT_USAGE
+        return EXIT_OK
+    print(text)
+    return EXIT_OK
 
 
 def _dump(value: Any, compact: bool, indent: int = 2, sort_keys: bool = False) -> str:
@@ -170,17 +183,17 @@ def main(argv: Optional[List[str]] = None) -> int:
                 d["valid"] = not errors[id(c)]
                 d["errors"] = [str(e) for e in errors[id(c)]]
             items.append(d)
-        _emit(_dump(items if args.all else items[0], args.compact, indent, args.sort_keys), args)
+        emit_rc = _emit(_dump(items if args.all else items[0], args.compact, indent, args.sort_keys), args)
     elif args.raw and args.all:
         for c in chosen:
-            _emit(c.value if isinstance(c.value, str) else _dump(c.value, args.compact, indent, args.sort_keys), args)
+            emit_rc = _emit(c.value if isinstance(c.value, str) else _dump(c.value, args.compact, indent, args.sort_keys), args)
     elif args.all:
-        _emit(_dump([c.value for c in chosen], args.compact, indent, args.sort_keys), args)
+        emit_rc = _emit(_dump([c.value for c in chosen], args.compact, indent, args.sort_keys), args)
     elif args.raw and isinstance(chosen[0].value, str):
-        _emit(chosen[0].value, args)
+        emit_rc = _emit(chosen[0].value, args)
     else:
-        _emit(_dump(chosen[0].value, args.compact, indent, args.sort_keys), args)
-    return rc
+        emit_rc = _emit(_dump(chosen[0].value, args.compact, indent, args.sort_keys), args)
+    return emit_rc or rc
 
 
 def _print_invalid(best, errs) -> None:

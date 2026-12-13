@@ -282,3 +282,15 @@ def test_output_with_check_writes_nothing(tmp_path, capsys):
     assert main([str(p), "--check", "--output", str(out)]) == 0
     assert capsys.readouterr().out == ""
     assert not out.exists()
+
+
+def test_output_error_is_a_cli_error_not_a_traceback(tmp_path, capsys):
+    p = tmp_path / "reply.txt"
+    p.write_text(fence('{"name": "Ada"}'), encoding="utf-8")
+    out = tmp_path / "a-directory"
+    out.mkdir()
+
+    assert main([str(p), "--output", str(out)]) == 2
+    err = capsys.readouterr().err
+    assert "cannot write" in err
+    assert "Traceback" not in err
