@@ -137,6 +137,7 @@ llm-output-extract [FILE] [--schema SCHEMA.json] [--all | --pick N] [--report] [
 | `--compact` | one-line JSON |
 | `--indent N` | indent JSON by `N` spaces (0-8, default 2); cannot be combined with `--compact` |
 | `--check` | print nothing, only set the exit code |
+| `--raw` | print a string result as bare text, like `jq -r`; other values stay JSON, and `--all` prints one line per candidate; cannot be combined with `--report` |
 
 For JSON Lines replies, use `extract(text, json_lines=True)` or
 `llm-output-extract reply.jsonl --json-lines`. Blank lines are ignored; every

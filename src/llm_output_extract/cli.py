@@ -62,12 +62,19 @@ def build_parser() -> argparse.ArgumentParser:
     output.add_argument("--compact", action="store_true", help="print JSON on one line")
     output.add_argument("--indent", type=_indent, metavar="N", help="indent JSON by N spaces (0-8, default 2)")
     p.add_argument("--check", action="store_true", help="print nothing; use the exit code only")
+    p.add_argument("--raw", action="store_true", help="print a string result as bare text instead of a JSON string; other values stay JSON")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.raw and args.report:
+        print(
+            "llm-output-extract: --raw cannot be combined with --report, because the report is always JSON",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
     try:
         text = _read(args.file)
     except OSError as e:
@@ -157,7 +164,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             items.append(d)
         print(_dump(items if args.all else items[0], args.compact, indent))
     elif args.all:
-        print(_dump([c.value for c in chosen], args.compact, indent))
+        if args.raw:
+            for c in chosen:
+                values = c.value if isinstance(c.value, list) else [c.value]
+                for value in values:
+                    print(value if isinstance(value, str) else _dump(value, args.compact, indent))
+        else:
+            print(_dump([c.value for c in chosen], args.compact, indent))
+    elif args.raw and isinstance(chosen[0].value, str):
+        print(chosen[0].value)
     else:
         print(_dump(chosen[0].value, args.compact, indent))
     return rc

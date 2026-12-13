@@ -189,3 +189,26 @@ def test_pick_out_of_range_and_invalid(tmp_path, capsys):
     assert "only 1 candidate" in capsys.readouterr().err
     assert main([str(p), "--pick", "0"]) == 2
     assert "--pick must be >= 1" in capsys.readouterr().err
+
+
+def _mixed_reply(tmp_path):
+    p = tmp_path / "mixed.txt"
+    p.write_text(fence('["one", {"a": 1}, "two"]'), encoding="utf-8")
+    return str(p)
+
+
+def test_raw_with_all_prints_one_line_per_string(tmp_path, capsys):
+    assert main([_mixed_reply(tmp_path), "--all", "--raw", "--compact"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["one", '{"a":1}', "two"]
+
+
+def test_raw_keeps_json_for_a_non_string(tmp_path, capsys):
+    p = tmp_path / "obj.txt"
+    p.write_text(fence('{"a": 1}'), encoding="utf-8")
+    assert main([str(p), "--raw", "--compact"]) == 0
+    assert capsys.readouterr().out == '{"a":1}\n'
+
+
+def test_raw_conflicts_with_report(tmp_path, capsys):
+    assert main([_mixed_reply(tmp_path), "--raw", "--report"]) == 2
+    assert "--report" in capsys.readouterr().err
