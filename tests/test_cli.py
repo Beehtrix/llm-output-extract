@@ -253,3 +253,32 @@ def test_sort_keys_with_indent_four(tmp_path, capsys):
     out = capsys.readouterr().out
     assert '"y": 2' in out
     assert out.index('"a"') < out.index('"b"')
+
+
+def test_output_writes_the_json_to_a_file(tmp_path, capsys):
+    p = tmp_path / "reply.txt"
+    p.write_text(fence('{"name": "Ada"}'), encoding="utf-8")
+    out = tmp_path / "result.json"
+
+    assert main([str(p), "-o", str(out), "--compact"]) == 0
+    assert capsys.readouterr().out == ""
+    assert out.read_text(encoding="utf-8") == '{"name":"Ada"}\n'
+
+
+def test_output_keeps_non_ascii_text(tmp_path):
+    p = tmp_path / "reply.txt"
+    p.write_text(fence('{"name": "Ada ünïcode"}'), encoding="utf-8")
+    out = tmp_path / "result.json"
+
+    assert main([str(p), "--output", str(out), "--compact"]) == 0
+    assert out.read_bytes() == '{"name":"Ada ünïcode"}\n'.encode("utf-8")
+
+
+def test_output_with_check_writes_nothing(tmp_path, capsys):
+    p = tmp_path / "reply.txt"
+    p.write_text(fence('{"name": "Ada"}'), encoding="utf-8")
+    out = tmp_path / "result.json"
+
+    assert main([str(p), "--check", "--output", str(out)]) == 0
+    assert capsys.readouterr().out == ""
+    assert not out.exists()

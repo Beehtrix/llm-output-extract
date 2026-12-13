@@ -25,6 +25,15 @@ def _read(path: Optional[str]) -> str:
     return data.decode("utf-8-sig", errors="replace")
 
 
+def _emit(text: str, args: argparse.Namespace) -> None:
+    """Print the result, or write it to --output as UTF-8 with \\n endings."""
+    if args.output:
+        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text + "\n")
+    else:
+        print(text)
+
+
 def _dump(value: Any, compact: bool, indent: int = 2, sort_keys: bool = False) -> str:
     if compact:
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=sort_keys)
@@ -64,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sort-keys", action="store_true", help="sort object keys, so two runs with the same content produce the same output")
     p.add_argument("--raw", action="store_true", help="print string values without JSON quotes (incompatible with --report)")
     p.add_argument("--check", action="store_true", help="print nothing; use the exit code only")
+    p.add_argument("-o", "--output", metavar="FILE", help="write the JSON result to FILE as UTF-8 instead of stdout")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
 
@@ -160,16 +170,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                 d["valid"] = not errors[id(c)]
                 d["errors"] = [str(e) for e in errors[id(c)]]
             items.append(d)
-        print(_dump(items if args.all else items[0], args.compact, indent, args.sort_keys))
+        _emit(_dump(items if args.all else items[0], args.compact, indent, args.sort_keys), args)
     elif args.raw and args.all:
         for c in chosen:
-            print(c.value if isinstance(c.value, str) else _dump(c.value, args.compact, indent, args.sort_keys))
+            _emit(c.value if isinstance(c.value, str) else _dump(c.value, args.compact, indent, args.sort_keys), args)
     elif args.all:
-        print(_dump([c.value for c in chosen], args.compact, indent, args.sort_keys))
+        _emit(_dump([c.value for c in chosen], args.compact, indent, args.sort_keys), args)
     elif args.raw and isinstance(chosen[0].value, str):
-        print(chosen[0].value)
+        _emit(chosen[0].value, args)
     else:
-        print(_dump(chosen[0].value, args.compact, indent, args.sort_keys))
+        _emit(_dump(chosen[0].value, args.compact, indent, args.sort_keys), args)
     return rc
 
 
