@@ -135,6 +135,7 @@ llm-output-extract [FILE] [--schema SCHEMA.json] [--all | --pick N] [--report] [
 | `--no-xml` | do not convert XML-style tags |
 | `--tag NAME` | print the text inside `<NAME>...</NAME>` (the last one, or all with `--all`) |
 | `--compact` | one-line JSON |
+| `--sort-keys` | sort object keys, so two runs with the same content diff cleanly (works with `--compact`, `--indent`, `--all` and `--report`) |
 | `--indent N` | indent JSON by `N` spaces (0-8, default 2); cannot be combined with `--compact` |
 | `--check` | print nothing, only set the exit code |
 
