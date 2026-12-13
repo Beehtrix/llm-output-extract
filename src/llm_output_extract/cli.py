@@ -25,10 +25,10 @@ def _read(path: Optional[str]) -> str:
     return data.decode("utf-8-sig", errors="replace")
 
 
-def _dump(value: Any, compact: bool, indent: int = 2) -> str:
+def _dump(value: Any, compact: bool, indent: int = 2, sort_keys: bool = False) -> str:
     if compact:
-        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-    return json.dumps(value, ensure_ascii=False, indent=indent)
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=sort_keys)
+    return json.dumps(value, ensure_ascii=False, indent=indent, sort_keys=sort_keys)
 
 
 def _indent(value: str) -> int:
@@ -61,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
     output = p.add_mutually_exclusive_group()
     output.add_argument("--compact", action="store_true", help="print JSON on one line")
     output.add_argument("--indent", type=_indent, metavar="N", help="indent JSON by N spaces (0-8, default 2)")
+    p.add_argument("--sort-keys", action="store_true", help="sort object keys, so two runs with the same content produce the same output")
     p.add_argument("--check", action="store_true", help="print nothing; use the exit code only")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
@@ -155,11 +156,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 d["valid"] = not errors[id(c)]
                 d["errors"] = [str(e) for e in errors[id(c)]]
             items.append(d)
-        print(_dump(items if args.all else items[0], args.compact, indent))
+        print(_dump(items if args.all else items[0], args.compact, indent, args.sort_keys))
     elif args.all:
-        print(_dump([c.value for c in chosen], args.compact, indent))
+        print(_dump([c.value for c in chosen], args.compact, indent, args.sort_keys))
     else:
-        print(_dump(chosen[0].value, args.compact, indent))
+        print(_dump(chosen[0].value, args.compact, indent, args.sort_keys))
     return rc
 
 

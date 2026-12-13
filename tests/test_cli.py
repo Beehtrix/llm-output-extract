@@ -189,3 +189,27 @@ def test_pick_out_of_range_and_invalid(tmp_path, capsys):
     assert "only 1 candidate" in capsys.readouterr().err
     assert main([str(p), "--pick", "0"]) == 2
     assert "--pick must be >= 1" in capsys.readouterr().err
+
+
+def _unsorted_reply(tmp_path):
+    p = tmp_path / "reply.txt"
+    p.write_text('{"b": 1, "a": {"z": 1, "y": 2}}', encoding="utf-8")
+    return str(p)
+
+
+def test_sort_keys_sorts_objects(tmp_path, capsys):
+    assert main([_unsorted_reply(tmp_path), "--sort-keys"]) == 0
+    out = capsys.readouterr().out
+    assert out.index('"a"') < out.index('"b"')
+
+
+def test_sort_keys_with_compact(tmp_path, capsys):
+    assert main([_unsorted_reply(tmp_path), "--sort-keys", "--compact"]) == 0
+    assert capsys.readouterr().out.strip() == '{"a":{"y":2,"z":1},"b":1}'
+
+
+def test_sort_keys_with_indent_four(tmp_path, capsys):
+    assert main([_unsorted_reply(tmp_path), "--sort-keys", "--indent", "4"]) == 0
+    out = capsys.readouterr().out
+    assert '"y": 2' in out
+    assert out.index('"a"') < out.index('"b"')
